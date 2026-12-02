@@ -1,5 +1,5 @@
 from app.db import 连接
-from app.modules import 插脊枚举
+from app.modules import 插脊枚举, 类码冲突闸
 
 STUBS = [
     "同口再插拒",
@@ -53,7 +53,12 @@ def 初始化库() -> None:
                 f'"""空桩：{名}。邻题扩展，底座不实现。"""\n',
                 encoding="utf-8",
             )
+    # 类码冲突闸实装：建冲突证表、补类码列、翻空桩状态。
+    类码冲突闸.初始化(c)
     if c.execute("SELECT COUNT(*) FROM 宿主口册").fetchone()[0] == 0:
         插脊枚举.演示清台(c)
+        # seed 基线：口甲已钉一类码（08 大容量存储类），
+        # 作为同类码第二钉现场的第一根占位。
+        插脊枚举.演示插棒(c, "口甲")
     c.commit()
     c.close()

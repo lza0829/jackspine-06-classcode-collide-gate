@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import seed
 from app.routers import api
+from app.routers.类码闸 import 闸路由
 
 app = FastAPI(title="插脊", version="0.1.0")
 app.add_middleware(
@@ -16,3 +17,4 @@ def _启动():
 
 
 app.include_router(api)
+app.include_router(闸路由)

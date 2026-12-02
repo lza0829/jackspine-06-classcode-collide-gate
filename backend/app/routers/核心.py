@@ -133,11 +133,14 @@ def 钉占位(body: 钉入):
         c.close()
 
 
-@api.post("/api/释占位/{占位号}")
-def 释占位(占位号: str):
+# 注意：Starlette 0.41 的路径参数名只接受 ASCII 标识符（PARAM_REGEX），
+# 若写成 {占位号} 会被当成字面量，真实 /api/释占位/占-xxxx 永远 404。
+# URL 形态不变（前端仍按 /api/释占位/<占位号> 调用），仅模板变量名用 ASCII。
+@api.post("/api/释占位/{pin_id}")
+def 释占位(pin_id: str):
     c = 连接()
     try:
-        return 插脊枚举.释占位(c, 占位号)
+        return 插脊枚举.释占位(c, pin_id)
     except 插脊枚举.脊异常 as e:
         raise HTTPException(400, str(e)) from e
     finally:

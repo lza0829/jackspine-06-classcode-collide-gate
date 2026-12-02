@@ -53,6 +53,10 @@ export default function 枚口核() {
                   <td key={c}>
                     {c === "核对" ? (
                       <span className={r[c] === "过" ? "徽通" : "徽破"}>{r[c]}</span>
+                    ) : c === "类码冲突有无" ? (
+                      <span className={r[c] ? "徽破" : "徽通"}>
+                        {r[c] ? "有冲突" : "无"}
+                      </span>
                     ) : (
                       String(r[c] ?? "")
                     )}

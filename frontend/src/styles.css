@@ -229,6 +229,97 @@ tr:last-child td {
   font-weight: 700;
 }
 
+/* 类码徽章：数据只来自 /api/核证类码 同源核证，不读缓存 */
+.码徽 {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--线);
+  background: rgba(0, 0, 0, 0.25);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.码徽.通 {
+  color: var(--通);
+  border-color: rgba(61, 155, 132, 0.55);
+  background: rgba(61, 155, 132, 0.12);
+}
+.码徽.破 {
+  color: var(--破);
+  border-color: rgba(212, 101, 90, 0.6);
+  background: rgba(212, 101, 90, 0.14);
+}
+.码徽.残 {
+  color: var(--琥珀);
+  border-color: rgba(226, 160, 58, 0.6);
+  background: rgba(226, 160, 58, 0.12);
+}
+.核证条 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  align-items: center;
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--线);
+  border-radius: 6px;
+  background: rgba(28, 34, 43, 0.72);
+  font-size: 0.88rem;
+}
+.核点 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--线);
+  font-size: 0.8rem;
+}
+.核点.过 {
+  color: var(--通);
+  border-color: rgba(61, 155, 132, 0.5);
+}
+.核点.破 {
+  color: var(--破);
+  border-color: rgba(212, 101, 90, 0.55);
+}
+.滤行 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+.滤行 input {
+  background: var(--墨浅);
+  border: 1px solid var(--线);
+  border-radius: 6px;
+  color: var(--字);
+  padding: 0.42rem 0.6rem;
+  font-size: 0.9rem;
+  width: 9rem;
+}
+.小链 {
+  color: var(--琥珀);
+  text-decoration: none;
+  border: 1px solid rgba(226, 160, 58, 0.5);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.88rem;
+}
+.小链:hover {
+  background: rgba(226, 160, 58, 0.12);
+}
+.因格 {
+  white-space: normal;
+  min-width: 16rem;
+  color: var(--字淡);
+  font-size: 0.82rem;
+}
+
 @media (max-width: 720px) {
   .牌名 {
     font-size: 2.2rem;

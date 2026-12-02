@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS 描述符本 (
   结点号 TEXT PRIMARY KEY,
   厂商 TEXT NOT NULL,
   产品 TEXT NOT NULL,
+  类码 TEXT NOT NULL DEFAULT '',
   配置摘要 TEXT NOT NULL,
   世代 INTEGER NOT NULL DEFAULT 1,
   写时 TEXT NOT NULL
@@ -57,6 +58,7 @@ CREATE TABLE IF NOT EXISTS 接口占位 (
   口号 TEXT NOT NULL,
   接口序 INTEGER NOT NULL,
   态 TEXT NOT NULL DEFAULT '钉',
+  类码 TEXT NOT NULL DEFAULT '',
   幂等键 TEXT NOT NULL DEFAULT '',
   钉时 TEXT NOT NULL,
   释时 TEXT NOT NULL DEFAULT ''
@@ -75,7 +77,7 @@ CREATE TABLE IF NOT EXISTS 热拔账 (
 
 def 演示清台(c) -> dict:
     初始化(c)
-    for t in ("热拔账", "接口占位", "描述符本", "枚举树", "插拔流水", "宿主口册"):
+    for t in ("热拔账", "接口占位", "描述符本", "枚举树", "插拔流水", "宿主口册", "类码冲突证"):
         c.execute(f"DELETE FROM {t}")
     ts = 现在()
     ports = [
@@ -156,8 +158,8 @@ def 插(
         (结点号, 口号, "", 0, 类码, 产品, ts),
     )
     c.execute(
-        "INSERT INTO 描述符本(结点号,厂商,产品,配置摘要,世代,写时) VALUES(?,?,?,?,?,?)",
-        (结点号, 厂商, 产品, 配置, 1, ts),
+        "INSERT INTO 描述符本(结点号,厂商,产品,类码,配置摘要,世代,写时) VALUES(?,?,?,?,?,?,?)",
+        (结点号, 厂商, 产品, 类码, 配置, 1, ts),
     )
     c.execute(
         "UPDATE 宿主口册 SET 态=?, 更新时=? WHERE 口号=?",
@@ -186,11 +188,17 @@ def 钉占位(c, 结点号: str, 接口序: int = 0, 幂等键: str = "") -> dic
     ).fetchone()
     if clash:
         raise 脊异常("接口序已钉")
-    ts = 现在()
     占位号 = 新号("占")
+    # 类码冲突闸：宿主作用域同类码互斥 + 冲突证落库（空桩实装，非前端灰掉）。
+    # 成功时闸内持有 IMMEDIATE 写锁，随下面的插入与提交一起闭合临界区。
+    from app.modules import 类码冲突闸
+
+    类码值 = 类码冲突闸.钉闸(c, node, 接口序, 拟占位号=占位号)
+    ts = 现在()
     c.execute(
-        "INSERT INTO 接口占位(占位号,结点号,口号,接口序,态,幂等键,钉时,释时) VALUES(?,?,?,?,?,?,?,?)",
-        (占位号, 结点号, node["口号"], 接口序, "钉", 幂等键 or "", ts, ""),
+        "INSERT INTO 接口占位(占位号,结点号,口号,接口序,态,类码,幂等键,钉时,释时) "
+        "VALUES(?,?,?,?,?,?,?,?,?)",
+        (占位号, 结点号, node["口号"], 接口序, "钉", 类码值, 幂等键 or "", ts, ""),
     )
     c.execute(
         "UPDATE 宿主口册 SET 态=?, 更新时=? WHERE 口号=?",
@@ -274,6 +282,10 @@ def 拔(c, 口号: str) -> dict:
 
 
 def 枚口核(c, 口号: str | None = None) -> dict:
+    from app.modules import 类码冲突闸
+
+    类码冲突闸.初始化(c)
+    冲突索引 = 类码冲突闸.口冲突索引(c)
     if 口号:
         ports = [dict(_口(c, 口号))]
     else:
@@ -308,6 +320,7 @@ def 枚口核(c, 口号: str | None = None) -> dict:
             过 = 树根 == 0 and 钉 == 0
         if not 过:
             全过 = False
+        冲突项 = 冲突索引.get(口号_, {"类码冲突": False, "类码证数": 0})
         行.append(
             {
                 "口号": 口号_,
@@ -315,6 +328,12 @@ def 枚口核(c, 口号: str | None = None) -> dict:
                 "树根": 树根,
                 "钉中": 钉,
                 "核对": "过" if 过 else "破",
+                "类码冲突有无": 冲突项["类码冲突"],
+                "类码冲突证数": 冲突项["类码证数"],
             }
         )
-    return {"全过": 全过, "行": 行}
+    return {
+        "全过": 全过,
+        "类码冲突有无": any(r["类码冲突有无"] for r in 行),
+        "行": 行,
+    }
